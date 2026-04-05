@@ -539,6 +539,120 @@
         }
 
         /* Footer */
+        /* ==========================================
+           PHASE 2 - CONVEYOR BELT
+           ========================================== */
+        .phase2-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .phase2-screen.active {
+            display: block;
+        }
+
+        .phase2-header {
+            margin-bottom: 15px;
+        }
+
+        .phase2-header h2 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8em;
+            color: #feca57;
+        }
+
+        .phase2-header p {
+            color: #a0c4ff;
+            margin-top: 5px;
+        }
+
+        .phase2-hud {
+            display: flex;
+            justify-content: space-around;
+            margin: 10px 0;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        .phase2-hud span {
+            background: rgba(255,255,255,0.08);
+            padding: 8px 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .hud-score { color: #2ecc71; }
+        .hud-miss { color: #e74c3c; }
+        .hud-sbobba { color: #feca57; }
+        .hud-combo { color: #ff9ff3; }
+
+        .canvas-wrapper {
+            position: relative;
+            margin: 15px auto;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.15);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            cursor: none;
+            max-width: 800px;
+        }
+
+        .canvas-wrapper canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            image-rendering: pixelated;
+        }
+
+        .phase2-instructions {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .phase2-instructions kbd {
+            background: rgba(255,255,255,0.15);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #feca57;
+        }
+
+        /* Phase 2 Result */
+        .phase2-result {
+            display: none;
+            text-align: center;
+        }
+
+        .phase2-result.active {
+            display: block;
+        }
+
+        .final-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 18px 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-value {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2em;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 4px;
+        }
+
         footer {
             text-align: center;
             padding: 30px 0;
@@ -636,8 +750,52 @@
 
         <div class="ingredient-results" id="ingredientResults"></div>
 
-        <div class="btn-center">
-            <button class="btn btn-secondary" onclick="resetGame()">Riprova!</button>
+        <div class="btn-center" style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="startPhase2()">Fase 2: Servi la Sbobba!</button>
+            <button class="btn btn-secondary" onclick="resetGame()">Riprova Fase 1</button>
+        </div>
+    </div>
+
+    <!-- PHASE 2 SCREEN - CONVEYOR BELT -->
+    <div class="phase2-screen" id="phase2Screen">
+        <div class="phase2-header">
+            <h2>Fase 2: Servi la Sbobba!</h2>
+            <p>I piatti scorrono sul nastro... centra il momento giusto per riempirli!</p>
+        </div>
+
+        <div class="phase2-hud">
+            <span class="hud-score">Punti: <span id="p2Score">0</span></span>
+            <span class="hud-combo">Combo: <span id="p2Combo">x1</span></span>
+            <span class="hud-sbobba">Sbobba: <span id="p2Sbobba">10</span></span>
+            <span class="hud-miss">Mancati: <span id="p2Miss">0</span>/5</span>
+        </div>
+
+        <div class="canvas-wrapper" id="canvasWrapper">
+            <canvas id="gameCanvas" width="800" height="400"></canvas>
+        </div>
+
+        <p class="phase2-instructions">
+            <kbd>SPAZIO</kbd> o <kbd>CLICK</kbd> per versare la sbobba! Centra i piatti sul nastro!
+        </p>
+    </div>
+
+    <!-- PHASE 2 RESULT -->
+    <div class="phase2-result" id="phase2Result">
+        <div class="score-display pop-in">
+            <div class="score-circle">
+                <div class="score-number" id="p2FinalScore">0</div>
+                <div class="score-label">punti totali</div>
+            </div>
+        </div>
+
+        <h2 class="score-title" id="p2Title"></h2>
+        <p class="score-message" id="p2Message"></p>
+
+        <div class="final-stats" id="finalStats"></div>
+
+        <div class="btn-center" style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="startPhase2()">Rigioca Fase 2</button>
+            <button class="btn btn-secondary" onclick="resetGame()">Ricomincia da capo</button>
         </div>
     </div>
 
@@ -1046,12 +1204,534 @@ function launchConfetti() {
 // =====================================================
 function resetGame() {
     if (timerInterval) clearInterval(timerInterval);
+    stopPhase2();
     gameStarted = false;
 
     document.getElementById('resultScreen').classList.remove('active');
     document.getElementById('gameScreen').classList.remove('active');
+    document.getElementById('phase2Screen').classList.remove('active');
+    document.getElementById('phase2Result').classList.remove('active');
     document.getElementById('introScreen').style.display = 'block';
     document.getElementById('timerSection').style.display = 'none';
+}
+
+// =====================================================
+// PHASE 2 - CONVEYOR BELT GAME
+// =====================================================
+let p2Canvas, p2Ctx;
+let p2Running = false;
+let p2AnimId = null;
+let p2Score = 0;
+let p2Combo = 1;
+let p2MaxCombo = 1;
+let p2Miss = 0;
+let p2SbobbaLeft = 10;
+let p2Plates = [];
+let p2Drops = [];
+let p2Splats = [];
+let p2LastPlateTime = 0;
+let p2Speed = 2;
+let p2Phase1Score = 0;
+let p2PlatesServed = 0;
+let p2TotalPlates = 0;
+let p2LadleX = 400;
+let p2LadleY = 80;
+
+// Pixel art drawer helpers
+function drawPixelRect(ctx, x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
+}
+
+// Draw a pixel art plate
+function drawPlate(ctx, x, y, filled) {
+    const px = 4; // pixel size
+
+    // Shadow
+    drawPixelRect(ctx, x + px, y + 7*px, 14*px, 2*px, '#444');
+
+    // Plate base - oval shape
+    drawPixelRect(ctx, x + 2*px, y + 5*px, 12*px, 2*px, '#ccc');
+    drawPixelRect(ctx, x + 1*px, y + 3*px, 14*px, 2*px, '#ddd');
+    drawPixelRect(ctx, x + 2*px, y + 1*px, 12*px, 2*px, '#eee');
+    drawPixelRect(ctx, x + 3*px, y + 0*px, 10*px, 1*px, '#f5f5f5');
+
+    // Plate rim highlight
+    drawPixelRect(ctx, x + 3*px, y + 1*px, 10*px, 1*px, '#fff');
+
+    // Inner plate area
+    drawPixelRect(ctx, x + 3*px, y + 2*px, 10*px, 2*px, '#e8e8e8');
+    drawPixelRect(ctx, x + 2*px, y + 4*px, 12*px, 1*px, '#ddd');
+
+    if (filled) {
+        // Sbobba on plate! Colorful mix
+        drawPixelRect(ctx, x + 3*px, y - 1*px, 10*px, 2*px, '#f6e58d'); // patate
+        drawPixelRect(ctx, x + 4*px, y - 2*px, 8*px, 1*px, '#ffeaa7');
+        // Colored dots for veggies
+        drawPixelRect(ctx, x + 4*px, y - 1*px, 2*px, 1*px, '#f0932b'); // carota
+        drawPixelRect(ctx, x + 7*px, y - 2*px, 2*px, 1*px, '#6ab04c'); // pisello
+        drawPixelRect(ctx, x + 9*px, y - 1*px, 2*px, 1*px, '#f9ca24'); // mais
+        drawPixelRect(ctx, x + 5*px, y - 2*px, 1*px, 1*px, '#dfe6e9'); // uovo
+    }
+}
+
+// Draw ladle (mestolo)
+function drawLadle(ctx, x, y, hasSbobba) {
+    const px = 4;
+
+    // Handle
+    drawPixelRect(ctx, x + 2*px, y, 2*px, 6*px, '#8B4513');
+    drawPixelRect(ctx, x + 1*px, y, 1*px, 1*px, '#A0522D');
+    drawPixelRect(ctx, x + 4*px, y, 1*px, 1*px, '#A0522D');
+
+    // Bowl of ladle
+    drawPixelRect(ctx, x, y + 6*px, 6*px, 1*px, '#666');
+    drawPixelRect(ctx, x - 1*px, y + 7*px, 8*px, 2*px, '#777');
+    drawPixelRect(ctx, x, y + 9*px, 6*px, 1*px, '#666');
+
+    // Sbobba in ladle
+    if (hasSbobba) {
+        drawPixelRect(ctx, x, y + 6*px, 6*px, 1*px, '#f6e58d');
+        drawPixelRect(ctx, x + 1*px, y + 5*px, 4*px, 1*px, '#ffeaa7');
+        drawPixelRect(ctx, x + 1*px, y + 6*px, 1*px, 1*px, '#6ab04c');
+        drawPixelRect(ctx, x + 3*px, y + 5*px, 1*px, 1*px, '#f0932b');
+    }
+}
+
+// Draw conveyor belt
+function drawBelt(ctx, w, h, time) {
+    const beltY = h - 100;
+    const beltH = 30;
+
+    // Belt body
+    ctx.fillStyle = '#555';
+    ctx.fillRect(0, beltY, w, beltH);
+
+    // Belt stripes (moving)
+    const stripeOffset = (time * p2Speed * 2) % 30;
+    ctx.fillStyle = '#666';
+    for (let x = -30 + stripeOffset; x < w; x += 30) {
+        ctx.fillRect(x, beltY + 2, 15, beltH - 4);
+    }
+
+    // Belt edges
+    ctx.fillStyle = '#444';
+    ctx.fillRect(0, beltY, w, 3);
+    ctx.fillRect(0, beltY + beltH - 3, w, 3);
+
+    // Legs/supports
+    for (let x = 100; x < w; x += 200) {
+        ctx.fillStyle = '#3a3a3a';
+        ctx.fillRect(x, beltY + beltH, 8, 70);
+        ctx.fillRect(x - 5, beltY + beltH + 65, 18, 5);
+    }
+
+    return beltY;
+}
+
+// Sbobba drop animation
+function drawDrop(ctx, drop) {
+    const px = 3;
+    const progress = drop.y / drop.targetY;
+
+    // Falling blob
+    drawPixelRect(ctx, drop.x - 2*px, drop.y, 4*px, 3*px, '#f6e58d');
+    drawPixelRect(ctx, drop.x - 1*px, drop.y + 3*px, 2*px, 2*px, '#f0932b');
+    drawPixelRect(ctx, drop.x, drop.y - 1*px, 1*px, 1*px, '#6ab04c');
+
+    // Trailing drops
+    if (drop.y > 30) {
+        drawPixelRect(ctx, drop.x - px, drop.y - 8, 2*px, 2*px, '#ffeaa7');
+        drawPixelRect(ctx, drop.x + px, drop.y - 15, px, px, '#f6e58d');
+    }
+}
+
+// Splat effect
+function drawSplat(ctx, splat) {
+    const px = 3;
+    const alpha = Math.max(0, 1 - splat.age / 30);
+    ctx.globalAlpha = alpha;
+
+    const splatColors = ['#f6e58d', '#f0932b', '#6ab04c', '#ffeaa7'];
+    for (let i = 0; i < splat.particles.length; i++) {
+        const p = splat.particles[i];
+        const ox = p.vx * splat.age * 0.5;
+        const oy = p.vy * splat.age * 0.5 + splat.age * 0.3;
+        drawPixelRect(ctx, splat.x + ox, splat.y + oy, px, px, splatColors[i % splatColors.length]);
+    }
+
+    ctx.globalAlpha = 1;
+}
+
+// Drop zone indicator
+function drawDropZone(ctx, x, beltY) {
+    const px = 4;
+    // Dashed vertical line
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = 'rgba(254, 202, 87, 0.3)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, 80);
+    ctx.lineTo(x, beltY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Target zone on belt
+    ctx.fillStyle = 'rgba(254, 202, 87, 0.1)';
+    ctx.fillRect(x - 30, beltY - 5, 60, 5);
+}
+
+// Spawn a plate
+function spawnPlate() {
+    p2Plates.push({
+        x: 820,
+        filled: false,
+        passed: false,
+        speed: p2Speed + Math.random() * 0.5
+    });
+    p2TotalPlates++;
+}
+
+function startPhase2() {
+    // Store phase 1 score
+    const scoreEl = document.getElementById('scoreNumber');
+    p2Phase1Score = parseInt(scoreEl.textContent) || 0;
+
+    // Hide all other screens
+    document.getElementById('introScreen').style.display = 'none';
+    document.getElementById('gameScreen').classList.remove('active');
+    document.getElementById('resultScreen').classList.remove('active');
+    document.getElementById('phase2Result').classList.remove('active');
+    document.getElementById('phase2Screen').classList.add('active');
+
+    // Init canvas
+    p2Canvas = document.getElementById('gameCanvas');
+    p2Ctx = p2Canvas.getContext('2d');
+
+    // Reset state
+    p2Score = 0;
+    p2Combo = 1;
+    p2MaxCombo = 1;
+    p2Miss = 0;
+    p2SbobbaLeft = 10;
+    p2Plates = [];
+    p2Drops = [];
+    p2Splats = [];
+    p2LastPlateTime = 0;
+    p2Speed = 2;
+    p2PlatesServed = 0;
+    p2TotalPlates = 0;
+    p2LadleX = 400;
+    p2Running = true;
+
+    updateP2HUD();
+
+    // Mouse tracking
+    const wrapper = document.getElementById('canvasWrapper');
+    wrapper.onmousemove = (e) => {
+        const rect = p2Canvas.getBoundingClientRect();
+        const scaleX = p2Canvas.width / rect.width;
+        p2LadleX = (e.clientX - rect.left) * scaleX;
+    };
+
+    wrapper.ontouchmove = (e) => {
+        e.preventDefault();
+        const rect = p2Canvas.getBoundingClientRect();
+        const scaleX = p2Canvas.width / rect.width;
+        p2LadleX = (e.touches[0].clientX - rect.left) * scaleX;
+    };
+
+    wrapper.onclick = () => dropSbobba();
+    wrapper.ontouchstart = (e) => { e.preventDefault(); dropSbobba(); };
+
+    // Keyboard
+    document.onkeydown = (e) => {
+        if (e.code === 'Space' && p2Running) {
+            e.preventDefault();
+            dropSbobba();
+        }
+    };
+
+    // Start game loop
+    p2AnimId = requestAnimationFrame(phase2Loop);
+}
+
+function stopPhase2() {
+    p2Running = false;
+    if (p2AnimId) cancelAnimationFrame(p2AnimId);
+    p2AnimId = null;
+    document.onkeydown = null;
+    const wrapper = document.getElementById('canvasWrapper');
+    if (wrapper) {
+        wrapper.onmousemove = null;
+        wrapper.onclick = null;
+        wrapper.ontouchmove = null;
+        wrapper.ontouchstart = null;
+    }
+}
+
+function dropSbobba() {
+    if (!p2Running || p2SbobbaLeft <= 0) return;
+
+    p2SbobbaLeft--;
+
+    const beltY = p2Canvas.height - 100;
+    p2Drops.push({
+        x: p2LadleX,
+        y: p2LadleY + 44,
+        targetY: beltY - 30,
+        speed: 6
+    });
+
+    updateP2HUD();
+}
+
+function updateP2HUD() {
+    document.getElementById('p2Score').textContent = p2Score;
+    document.getElementById('p2Combo').textContent = 'x' + p2Combo;
+    document.getElementById('p2Sbobba').textContent = p2SbobbaLeft;
+    document.getElementById('p2Miss').textContent = p2Miss;
+}
+
+let p2FrameCount = 0;
+
+function phase2Loop() {
+    if (!p2Running) return;
+
+    p2FrameCount++;
+    const ctx = p2Ctx;
+    const W = p2Canvas.width;
+    const H = p2Canvas.height;
+
+    // Clear
+    ctx.fillStyle = '#1a1a2e';
+    ctx.fillRect(0, 0, W, H);
+
+    // Background kitchen - pixel style
+    // Back wall
+    ctx.fillStyle = '#252547';
+    ctx.fillRect(0, 0, W, H - 170);
+
+    // Tiles pattern
+    for (let tx = 0; tx < W; tx += 40) {
+        for (let ty = 0; ty < H - 180; ty += 40) {
+            ctx.fillStyle = (Math.floor(tx/40) + Math.floor(ty/40)) % 2 === 0 ? '#2a2a50' : '#252547';
+            ctx.fillRect(tx, ty, 38, 38);
+        }
+    }
+
+    // Floor
+    ctx.fillStyle = '#1e1e3a';
+    ctx.fillRect(0, H - 30, W, 30);
+
+    // Draw belt
+    const beltY = drawBelt(ctx, W, H, p2FrameCount);
+
+    // Drop zone
+    drawDropZone(ctx, p2LadleX, beltY);
+
+    // Spawn plates
+    const spawnInterval = Math.max(60, 120 - p2PlatesServed * 3);
+    if (p2FrameCount - p2LastPlateTime > spawnInterval && p2Running) {
+        spawnPlate();
+        p2LastPlateTime = p2FrameCount;
+
+        // Speed up slightly over time
+        p2Speed = Math.min(4, 2 + p2PlatesServed * 0.1);
+    }
+
+    // Update & draw plates
+    for (let i = p2Plates.length - 1; i >= 0; i--) {
+        const plate = p2Plates[i];
+        plate.x -= plate.speed;
+
+        // Draw plate on belt
+        const plateY = beltY - 28;
+        drawPlate(ctx, plate.x, plateY, plate.filled);
+
+        // Plate passed off screen
+        if (plate.x < -70) {
+            if (!plate.filled && !plate.passed) {
+                plate.passed = true;
+                p2Miss++;
+                p2Combo = 1;
+                updateP2HUD();
+
+                if (p2Miss >= 5) {
+                    endPhase2();
+                    return;
+                }
+            }
+            p2Plates.splice(i, 1);
+        }
+    }
+
+    // Update & draw drops
+    for (let i = p2Drops.length - 1; i >= 0; i--) {
+        const drop = p2Drops[i];
+        drop.y += drop.speed;
+
+        drawDrop(ctx, drop);
+
+        // Check if drop reached belt level
+        if (drop.y >= drop.targetY) {
+            // Check collision with any plate
+            let hit = false;
+            for (const plate of p2Plates) {
+                if (!plate.filled) {
+                    const plateCenterX = plate.x + 28;
+                    const dist = Math.abs(drop.x - plateCenterX);
+                    if (dist < 35) {
+                        // HIT!
+                        plate.filled = true;
+                        hit = true;
+                        p2PlatesServed++;
+
+                        const points = 100 * p2Combo;
+                        p2Score += points;
+                        p2Combo = Math.min(p2Combo + 1, 8);
+                        if (p2Combo > p2MaxCombo) p2MaxCombo = p2Combo;
+
+                        // Splat on plate
+                        p2Splats.push({
+                            x: drop.x,
+                            y: drop.targetY,
+                            age: 0,
+                            particles: Array.from({length: 8}, () => ({
+                                vx: (Math.random() - 0.5) * 10,
+                                vy: (Math.random() - 0.5) * 6
+                            }))
+                        });
+
+                        break;
+                    }
+                }
+            }
+
+            if (!hit) {
+                // Missed - splat on belt
+                p2Combo = 1;
+                p2Splats.push({
+                    x: drop.x,
+                    y: drop.targetY + 10,
+                    age: 0,
+                    particles: Array.from({length: 6}, () => ({
+                        vx: (Math.random() - 0.5) * 8,
+                        vy: (Math.random() - 0.5) * 4
+                    }))
+                });
+            }
+
+            p2Drops.splice(i, 1);
+            updateP2HUD();
+        }
+    }
+
+    // Update & draw splats
+    for (let i = p2Splats.length - 1; i >= 0; i--) {
+        p2Splats[i].age++;
+        drawSplat(ctx, p2Splats[i]);
+        if (p2Splats[i].age > 30) {
+            p2Splats.splice(i, 1);
+        }
+    }
+
+    // Draw ladle at top
+    drawLadle(ctx, p2LadleX - 12, p2LadleY, p2SbobbaLeft > 0);
+
+    // Floating score text
+    if (p2Combo > 1) {
+        ctx.font = 'bold 16px monospace';
+        ctx.fillStyle = '#ff9ff3';
+        ctx.textAlign = 'center';
+        ctx.fillText('COMBO x' + p2Combo, p2LadleX, p2LadleY - 10);
+    }
+
+    // Check end condition: no sbobba left and no drops in flight
+    if (p2SbobbaLeft <= 0 && p2Drops.length === 0) {
+        // Wait a beat then end
+        setTimeout(() => {
+            if (p2Running) endPhase2();
+        }, 1500);
+        // Keep animating for remaining plates
+    }
+
+    // Game still has sbobba or drops in flight or waiting for timeout
+    if (p2Running) {
+        p2AnimId = requestAnimationFrame(phase2Loop);
+    }
+}
+
+function endPhase2() {
+    stopPhase2();
+
+    document.getElementById('phase2Screen').classList.remove('active');
+    document.getElementById('phase2Result').classList.add('active');
+
+    // Calculate final combined score
+    const servingAccuracy = p2TotalPlates > 0 ? Math.round((p2PlatesServed / p2TotalPlates) * 100) : 0;
+    const combinedScore = Math.round(p2Phase1Score * 0.4 + (p2Score / Math.max(1, p2TotalPlates)) * 0.6);
+    const finalDisplay = p2Score + p2Phase1Score * 10;
+
+    // Animate final score
+    const el = document.getElementById('p2FinalScore');
+    let current = 0;
+    const target = finalDisplay;
+    const step = Math.max(1, Math.floor(target / 50));
+    const interval = setInterval(() => {
+        current += step;
+        if (current >= target) {
+            current = target;
+            clearInterval(interval);
+        }
+        el.textContent = current;
+    }, 25);
+
+    // Title & message
+    const titleEl = document.getElementById('p2Title');
+    const msgEl = document.getElementById('p2Message');
+
+    if (p2PlatesServed >= 8 && p2Miss <= 1) {
+        titleEl.textContent = 'Maestro della Sbobba!';
+        titleEl.className = 'score-title perfect';
+        msgEl.textContent = 'Servizio impeccabile! Ogni piatto riempito alla perfezione. La mensa ti assume subito!';
+        launchConfetti();
+    } else if (p2PlatesServed >= 5) {
+        titleEl.textContent = 'Buon Servizio!';
+        titleEl.className = 'score-title good';
+        msgEl.textContent = 'Hai servito bene la maggior parte dei piatti. La fila e\' quasi soddisfatta!';
+    } else if (p2PlatesServed >= 2) {
+        titleEl.textContent = 'Servizio Mediocre';
+        titleEl.className = 'score-title good';
+        msgEl.textContent = 'Troppi piatti vuoti... i clienti se ne vanno affamati!';
+    } else {
+        titleEl.textContent = 'Licenziato!';
+        titleEl.className = 'score-title bad';
+        msgEl.textContent = 'La sbobba e\' finita tutta per terra! Sei stato cacciato dalla mensa!';
+    }
+
+    // Stats
+    const statsEl = document.getElementById('finalStats');
+    statsEl.innerHTML = '';
+
+    const stats = [
+        { value: p2Phase1Score, label: 'Punti Fase 1', color: '#48dbfb' },
+        { value: p2Score, label: 'Punti Fase 2', color: '#2ecc71' },
+        { value: p2PlatesServed, label: 'Piatti Serviti', color: '#feca57' },
+        { value: p2MaxCombo + 'x', label: 'Max Combo', color: '#ff9ff3' },
+        { value: servingAccuracy + '%', label: 'Precisione', color: '#f0932b' },
+        { value: p2Miss, label: 'Mancati', color: '#e74c3c' }
+    ];
+
+    stats.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'stat-card';
+        card.innerHTML = `
+            <div class="stat-value" style="color: ${s.color}">${s.value}</div>
+            <div class="stat-label">${s.label}</div>
+        `;
+        statsEl.appendChild(card);
+    });
 }
 
 // =====================================================
