@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sbobba Simulator - Il Gioco della Maionese Brasiliana!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Nunito', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 2s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; }
+            100% { opacity: 1; }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0 20px;
+        }
+
+        header h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3em;
+            background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient-shift 4s ease infinite;
+            text-shadow: none;
+            margin-bottom: 5px;
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        header p {
+            font-size: 1.1em;
+            color: #a0c4ff;
+            margin-top: 5px;
+        }
+
+        .recipe-info {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .recipe-info h2 {
+            color: #feca57;
+            font-size: 1.3em;
+            margin-bottom: 8px;
+        }
+
+        .recipe-info p {
+            color: #ccc;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        /* Game area */
+        .game-area {
+            display: none;
+        }
+
+        .game-area.active {
+            display: block;
+        }
+
+        .bowl-section {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            perspective: 500px;
+        }
+
+        .bowl {
+            width: 280px;
+            height: 160px;
+            background: linear-gradient(180deg, #ddd 0%, #bbb 50%, #999 100%);
+            border-radius: 0 0 140px 140px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4), inset 0 -5px 15px rgba(0,0,0,0.2);
+            overflow: hidden;
+            border: 3px solid #aaa;
+            border-top: none;
+        }
+
+        .bowl-rim {
+            width: 300px;
+            height: 20px;
+            background: linear-gradient(180deg, #eee, #ccc);
+            border-radius: 10px;
+            margin: 0 auto;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 2;
+        }
+
+        .bowl-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            transition: height 0.5s ease;
+            border-radius: 0 0 137px 137px;
+            overflow: hidden;
+        }
+
+        .ingredient-layer {
+            width: 100%;
+            transition: height 0.3s ease;
+            position: relative;
+        }
+
+        /* Ingredients grid */
+        .ingredients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .ingredient-card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .ingredient-card:hover {
+            border-color: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .ingredient-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .ingredient-emoji {
+            font-size: 2.2em;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+        }
+
+        .ingredient-name {
+            font-weight: 700;
+            font-size: 1.05em;
+        }
+
+        .ingredient-target {
+            font-size: 0.8em;
+            color: #a0c4ff;
+            margin-top: 2px;
+        }
+
+        .slider-container {
+            margin-top: 8px;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .slider-value {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.15);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 14px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(238, 90, 36, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(238, 90, 36, 0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #48dbfb, #0abde3);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(10, 189, 227, 0.4);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(10, 189, 227, 0.5);
+        }
+
+        .btn-center {
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        /* Result screen */
+        .result-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .result-screen.active {
+            display: block;
+        }
+
+        .score-display {
+            margin: 30px 0;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            padding: 4px;
+            background: conic-gradient(from 0deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3, #ff6b6b);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: spin 3s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .score-number {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3.5em;
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 1em;
+            color: #a0c4ff;
+            margin-top: 5px;
+        }
+
+        .score-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2em;
+            margin: 20px 0 10px;
+        }
+
+        .score-message {
+            font-size: 1.1em;
+            color: #ccc;
+            max-width: 500px;
+            margin: 0 auto 20px;
+            line-height: 1.6;
+        }
+
+        .ingredient-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin: 25px 0;
+            text-align: left;
+        }
+
+        .result-item {
+            background: rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 14px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .result-item-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .result-item-name {
+            font-weight: 700;
+            font-size: 0.95em;
+        }
+
+        .result-bar-bg {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .result-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .result-detail {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .perfect { color: #2ecc71; }
+        .good { color: #f1c40f; }
+        .bad { color: #e74c3c; }
+
+        /* Timer */
+        .timer-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #f1c40f, #e74c3c);
+            border-radius: 3px;
+            transition: width 1s linear;
+        }
+
+        .timer-text {
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #feca57;
+        }
+
+        /* Animations */
+        @keyframes pop-in {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pop-in {
+            animation: pop-in 0.5s ease forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px) rotate(-2deg); }
+            75% { transform: translateX(5px) rotate(2deg); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        /* Intro screen */
+        .intro-screen {
+            text-align: center;
+        }
+
+        .intro-screen .chef-emoji {
+            font-size: 5em;
+            margin: 20px 0;
+            animation: pop-in 0.8s ease;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+
+        .diff-btn {
+            padding: 12px 28px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            font-size: 1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .diff-btn:hover, .diff-btn.selected {
+            border-color: #feca57;
+            background: rgba(254, 202, 87, 0.15);
+            color: #feca57;
+        }
+
+        .diff-btn .diff-label {
+            display: block;
+            font-size: 0.75em;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        .diff-btn:hover .diff-label,
+        .diff-btn.selected .diff-label {
+            color: #feca57;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: #555;
+            font-size: 0.85em;
+        }
+
+        footer a {
+            color: #48dbfb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+    <header>
+        <h1>Sbobba Simulator</h1>
+        <p>Prepara la perfetta Maionese Brasiliana!</p>
+    </header>
+
+    <!-- INTRO SCREEN -->
+    <div class="intro-screen" id="introScreen">
+        <div class="chef-emoji">👨‍🍳</div>
+
+        <div class="recipe-info">
+            <h2>La Maionese Brasiliana (Maionese de Batata)</h2>
+            <p>
+                La famosa insalata russa brasiliana! Un piatto tradizionale servito
+                nelle feste e nei churrasco. Il tuo compito: dosare ogni ingrediente
+                alla perfezione per creare la <strong>Sbobba</strong> definitiva!
+            </p>
+        </div>
+
+        <h3 style="margin: 20px 0 10px; color: #feca57;">Scegli la difficolta:</h3>
+        <div class="difficulty-selector">
+            <button class="diff-btn selected" data-difficulty="facile" onclick="selectDifficulty('facile', this)">
+                Facile
+                <span class="diff-label">Vedi le quantita</span>
+            </button>
+            <button class="diff-btn" data-difficulty="medio" onclick="selectDifficulty('medio', this)">
+                Medio
+                <span class="diff-label">Quantita nascoste</span>
+            </button>
+            <button class="diff-btn" data-difficulty="difficile" onclick="selectDifficulty('difficile', this)">
+                Difficile
+                <span class="diff-label">Nascoste + Timer</span>
+            </button>
+        </div>
+
+        <div class="btn-center">
+            <button class="btn btn-primary" onclick="startGame()">Inizia a Cucinare!</button>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div class="game-area" id="gameScreen">
+
+        <div id="timerSection" style="display: none;">
+            <div class="timer-text">Tempo: <span id="timerDisplay">60</span>s</div>
+            <div class="timer-bar">
+                <div class="timer-fill" id="timerFill" style="width: 100%;"></div>
+            </div>
+        </div>
+
+        <div class="bowl-section">
+            <div>
+                <div class="bowl-rim"></div>
+                <div class="bowl" id="bowl">
+                    <div class="bowl-content" id="bowlContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ingredients-grid" id="ingredientsGrid"></div>
+
+        <div class="btn-center">
+            <button class="btn btn-primary" onclick="submitSbobba()">Servi la Sbobba!</button>
+        </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div class="result-screen" id="resultScreen">
+        <div class="score-display pop-in">
+            <div class="score-circle" id="scoreCircle">
+                <div class="score-number" id="scoreNumber">0</div>
+                <div class="score-label">punti su 100</div>
+            </div>
+        </div>
+
+        <h2 class="score-title" id="scoreTitle"></h2>
+        <p class="score-message" id="scoreMessage"></p>
+
+        <div class="ingredient-results" id="ingredientResults"></div>
+
+        <div class="btn-center">
+            <button class="btn btn-secondary" onclick="resetGame()">Riprova!</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>Sbobba Simulator &mdash; Ispirato alla <a href="http://mondobrasile.net/blog/cucina-brasiliana-sapori/ricetta-insalata-maionese-brasiliana/" target="_blank">Maionese de Batata</a> brasiliana</p>
+    </footer>
+</div>
+
+<script>
+// =====================================================
+// GAME DATA
+// =====================================================
+const INGREDIENTS = [
+    {
+        id: 'patate',
+        name: 'Patate',
+        emoji: '🥔',
+        unit: 'g',
+        target: 500,
+        min: 0,
+        max: 1000,
+        step: 10,
+        color: '#f6e58d',
+        description: 'La base della sbobba!'
+    },
+    {
+        id: 'carote',
+        name: 'Carote',
+        emoji: '🥕',
+        unit: 'g',
+        target: 200,
+        min: 0,
+        max: 500,
+        step: 10,
+        color: '#f0932b',
+        description: 'Per il colore e la dolcezza'
+    },
+    {
+        id: 'piselli',
+        name: 'Piselli',
+        emoji: '🟢',
+        unit: 'g',
+        target: 150,
+        min: 0,
+        max: 400,
+        step: 10,
+        color: '#6ab04c',
+        description: 'Verdi e croccanti'
+    },
+    {
+        id: 'mais',
+        name: 'Mais',
+        emoji: '🌽',
+        unit: 'g',
+        target: 150,
+        min: 0,
+        max: 400,
+        step: 10,
+        color: '#f9ca24',
+        description: 'Dolce tocco brasiliano'
+    },
+    {
+        id: 'uova',
+        name: 'Uova sode',
+        emoji: '🥚',
+        unit: 'pz',
+        target: 4,
+        min: 0,
+        max: 10,
+        step: 1,
+        color: '#dfe6e9',
+        description: 'Tagliate a cubetti'
+    },
+    {
+        id: 'cipolla',
+        name: 'Cipolla',
+        emoji: '🧅',
+        unit: 'g',
+        target: 80,
+        min: 0,
+        max: 250,
+        step: 5,
+        color: '#dda0dd',
+        description: 'Tritata finemente'
+    },
+    {
+        id: 'maionese',
+        name: 'Maionese',
+        emoji: '🫙',
+        unit: 'g',
+        target: 200,
+        min: 0,
+        max: 500,
+        step: 10,
+        color: '#ffeaa7',
+        description: 'Il collante magico!'
+    },
+    {
+        id: 'sale',
+        name: 'Sale',
+        emoji: '🧂',
+        unit: 'pizzichi',
+        target: 3,
+        min: 0,
+        max: 10,
+        step: 1,
+        color: '#ffffff',
+        description: 'Quanto basta...'
+    }
+];
+
+let difficulty = 'facile';
+let timerInterval = null;
+let timeLeft = 60;
+let gameStarted = false;
+
+// =====================================================
+// STARS BACKGROUND
+// =====================================================
+function createStars() {
+    const container = document.getElementById('stars');
+    for (let i = 0; i < 80; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = Math.random() * 2 + 's';
+        star.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+        container.appendChild(star);
+    }
+}
+
+// =====================================================
+// DIFFICULTY
+// =====================================================
+function selectDifficulty(diff, btn) {
+    difficulty = diff;
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+}
+
+// =====================================================
+// GAME START
+// =====================================================
+function startGame() {
+    document.getElementById('introScreen').style.display = 'none';
+    document.getElementById('gameScreen').classList.add('active');
+    document.getElementById('resultScreen').classList.remove('active');
+
+    buildIngredientCards();
+    updateBowl();
+
+    if (difficulty === 'difficile') {
+        document.getElementById('timerSection').style.display = 'block';
+        timeLeft = 60;
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay();
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                submitSbobba();
+            }
+        }, 1000);
+    }
+
+    gameStarted = true;
+}
+
+function updateTimerDisplay() {
+    document.getElementById('timerDisplay').textContent = timeLeft;
+    document.getElementById('timerFill').style.width = (timeLeft / 60 * 100) + '%';
+}
+
+// =====================================================
+// BUILD INGREDIENT CARDS
+// =====================================================
+function buildIngredientCards() {
+    const grid = document.getElementById('ingredientsGrid');
+    grid.innerHTML = '';
+
+    INGREDIENTS.forEach(ing => {
+        const card = document.createElement('div');
+        card.className = 'ingredient-card';
+
+        const showTarget = difficulty === 'facile';
+        const targetText = showTarget
+            ? `Obiettivo: ${ing.target}${ing.unit}`
+            : 'Segui il tuo istinto!';
+
+        card.innerHTML = `
+            <div class="ingredient-header">
+                <div class="ingredient-emoji">${ing.emoji}</div>
+                <div>
+                    <div class="ingredient-name">${ing.name}</div>
+                    <div class="ingredient-target">${targetText}</div>
+                </div>
+            </div>
+            <div class="slider-container">
+                <div class="slider-labels">
+                    <span>${ing.min}${ing.unit}</span>
+                    <span>${ing.max}${ing.unit}</span>
+                </div>
+                <input type="range"
+                    id="slider-${ing.id}"
+                    min="${ing.min}"
+                    max="${ing.max}"
+                    step="${ing.step}"
+                    value="0"
+                    oninput="onSliderChange('${ing.id}', this.value)"
+                >
+                <div class="slider-value" id="value-${ing.id}" style="color: ${ing.color}">
+                    0 ${ing.unit}
+                </div>
+            </div>
+        `;
+
+        grid.appendChild(card);
+    });
+}
+
+// =====================================================
+// SLIDER CHANGE
+// =====================================================
+function onSliderChange(id, value) {
+    const ing = INGREDIENTS.find(i => i.id === id);
+    document.getElementById(`value-${id}`).textContent = `${value} ${ing.unit}`;
+    updateBowl();
+
+    // Shake bowl for fun
+    const bowl = document.getElementById('bowl');
+    bowl.classList.remove('shake');
+    void bowl.offsetWidth; // trigger reflow
+    bowl.classList.add('shake');
+}
+
+// =====================================================
+// UPDATE BOWL VISUAL
+// =====================================================
+function updateBowl() {
+    const content = document.getElementById('bowlContent');
+    content.innerHTML = '';
+
+    let totalFill = 0;
+
+    INGREDIENTS.forEach(ing => {
+        const slider = document.getElementById(`slider-${ing.id}`);
+        if (!slider) return;
+        const val = parseInt(slider.value);
+        const ratio = val / ing.max;
+        totalFill += ratio;
+    });
+
+    // Normalize to max 100% of bowl
+    const maxFillPx = 150;
+    const fillHeight = Math.min(totalFill / INGREDIENTS.length * 2 * maxFillPx, maxFillPx);
+
+    content.style.height = fillHeight + 'px';
+
+    // Create layered colors
+    let layers = '';
+    const activeIngs = INGREDIENTS.filter(ing => {
+        const slider = document.getElementById(`slider-${ing.id}`);
+        return slider && parseInt(slider.value) > 0;
+    });
+
+    if (activeIngs.length > 0) {
+        const colors = activeIngs.map(ing => ing.color);
+        const gradientStops = colors.map((c, i) =>
+            `${c} ${(i / colors.length * 100).toFixed(0)}%, ${c} ${((i + 1) / colors.length * 100).toFixed(0)}%`
+        ).join(', ');
+        content.style.background = `linear-gradient(180deg, ${gradientStops})`;
+    } else {
+        content.style.background = 'transparent';
+    }
+}
+
+// =====================================================
+// SUBMIT / SCORE
+// =====================================================
+function submitSbobba() {
+    if (timerInterval) clearInterval(timerInterval);
+
+    document.getElementById('gameScreen').classList.remove('active');
+    document.getElementById('resultScreen').classList.add('active');
+
+    let totalScore = 0;
+    const results = [];
+
+    INGREDIENTS.forEach(ing => {
+        const slider = document.getElementById(`slider-${ing.id}`);
+        const value = parseInt(slider.value);
+        const target = ing.target;
+
+        // Score: 100% if exact, decreasing with distance
+        const diff = Math.abs(value - target);
+        const maxDiff = ing.max - ing.min;
+        const accuracy = Math.max(0, 100 - (diff / maxDiff * 200));
+        const score = Math.round(accuracy);
+
+        totalScore += score;
+
+        results.push({
+            ...ing,
+            value,
+            score,
+            diff
+        });
+    });
+
+    const finalScore = Math.round(totalScore / INGREDIENTS.length);
+
+    // Animate score
+    animateScore(finalScore);
+
+    // Set title and message
+    const titleEl = document.getElementById('scoreTitle');
+    const msgEl = document.getElementById('scoreMessage');
+
+    if (finalScore >= 90) {
+        titleEl.textContent = 'Chef Stellato!';
+        titleEl.className = 'score-title perfect';
+        msgEl.textContent = 'Mamma mia! La tua Sbobba e\' perfetta! Il churrasco sara\' un successo!';
+        launchConfetti();
+    } else if (finalScore >= 70) {
+        titleEl.textContent = 'Ottimo Cuoco!';
+        titleEl.className = 'score-title good';
+        msgEl.textContent = 'Quasi perfetta! Con un po\' di pratica diventerai un maestro della Sbobba!';
+    } else if (finalScore >= 50) {
+        titleEl.textContent = 'Apprendista Chef';
+        titleEl.className = 'score-title good';
+        msgEl.textContent = 'Non male, ma la nonna brasiliana scuoterebbe la testa... Riprova!';
+    } else {
+        titleEl.textContent = 'Disastro in Cucina!';
+        titleEl.className = 'score-title bad';
+        msgEl.textContent = 'Questa Sbobba... e\' immangiabile! Torna ai fornelli e studia la ricetta!';
+    }
+
+    // Build result items
+    const resultsEl = document.getElementById('ingredientResults');
+    resultsEl.innerHTML = '';
+
+    results.forEach(r => {
+        const statusClass = r.score >= 80 ? 'perfect' : r.score >= 50 ? 'good' : 'bad';
+        const barColor = r.score >= 80 ? '#2ecc71' : r.score >= 50 ? '#f1c40f' : '#e74c3c';
+
+        const item = document.createElement('div');
+        item.className = 'result-item';
+        item.innerHTML = `
+            <div class="result-item-header">
+                <span>${r.emoji}</span>
+                <span class="result-item-name">${r.name}</span>
+                <span class="${statusClass}" style="margin-left:auto; font-weight:700;">${r.score}%</span>
+            </div>
+            <div class="result-bar-bg">
+                <div class="result-bar" style="width: ${r.score}%; background: ${barColor};"></div>
+            </div>
+            <div class="result-detail">
+                <span>Messo: ${r.value}${r.unit}</span>
+                <span>Ideale: ${r.target}${r.unit}</span>
+            </div>
+        `;
+        resultsEl.appendChild(item);
+    });
+}
+
+function animateScore(target) {
+    const el = document.getElementById('scoreNumber');
+    let current = 0;
+    const step = Math.max(1, Math.floor(target / 40));
+    const interval = setInterval(() => {
+        current += step;
+        if (current >= target) {
+            current = target;
+            clearInterval(interval);
+        }
+        el.textContent = current;
+    }, 30);
+}
+
+// =====================================================
+// CONFETTI
+// =====================================================
+function launchConfetti() {
+    const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#2ecc71', '#f0932b'];
+    for (let i = 0; i < 60; i++) {
+        setTimeout(() => {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.top = '-10px';
+            confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            confetti.style.width = (6 + Math.random() * 8) + 'px';
+            confetti.style.height = (6 + Math.random() * 8) + 'px';
+            confetti.style.animation = `confetti-fall ${2 + Math.random() * 3}s linear forwards`;
+            document.body.appendChild(confetti);
+
+            setTimeout(() => confetti.remove(), 5000);
+        }, i * 50);
+    }
+}
+
+// =====================================================
+// RESET
+// =====================================================
+function resetGame() {
+    if (timerInterval) clearInterval(timerInterval);
+    gameStarted = false;
+
+    document.getElementById('resultScreen').classList.remove('active');
+    document.getElementById('gameScreen').classList.remove('active');
+    document.getElementById('introScreen').style.display = 'block';
+    document.getElementById('timerSection').style.display = 'none';
+}
+
+// =====================================================
+// INIT
+// =====================================================
+createStars();
+</script>
+
+</body>
+</html>
